@@ -196,6 +196,14 @@ func dailySummaryPost(day time.Time, occurrences []calendar.Occurrence, loc *tim
 	return &model.Post{Message: strings.TrimRight(b.String(), "\n")}
 }
 
+// summaryUnavailablePost stands in for a Daily Summary when the calendar could
+// not be read in time. It must not look like a clear day.
+func summaryUnavailablePost(day time.Time, loc *time.Location) *model.Post {
+	heading := fmt.Sprintf("#### %s", day.In(loc).Format("Monday, 2 January"))
+	return &model.Post{Message: heading + "\nI could not read your Yandex Calendar in time for today's summary, " +
+		"so I cannot tell you what is on today. Run `/yacal today` to try again."}
+}
+
 // todayPost answers /yacal today. It is the Daily Summary's content on demand,
 // which is what a person asking for it expects to see.
 func todayPost(day time.Time, occurrences []calendar.Occurrence, loc *time.Location) *model.Post {
