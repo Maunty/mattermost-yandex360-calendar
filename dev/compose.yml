@@ -39,10 +39,10 @@ services:
       retries: 30
 
   mattermost:
-    # Pinned rather than floating: the plugin declares a minimum in the 11
-    # series, and this is the version that claim is tested against. `release-11`
-    # tracks the series if you would rather follow it.
-    image: mattermost/mattermost-team-edition:${MATTERMOST_VERSION:-11.11.1}
+    # Pinned rather than floating: the plugin declares a minimum of 10.11, and
+    # this is the version that claim is tested against. Before a release, also
+    # run with MATTERMOST_VERSION set to the latest 11.x.
+    image: mattermost/mattermost-team-edition:${MATTERMOST_VERSION:-10.11.10}
     restart: unless-stopped
     depends_on:
       postgres:

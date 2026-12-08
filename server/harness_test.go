@@ -182,8 +182,8 @@ func (a *testAPI) SendEphemeralPost(userID string, post *model.Post) *model.Post
 func (a *testAPI) EnsureBotUser(bot *model.Bot) (string, error) { return testBotID, nil }
 
 // GetServerVersion is what the client library checks features against. The
-// plugin declares a minimum in the 11 series, so that is what it runs on.
-func (a *testAPI) GetServerVersion() string { return "11.0.0" }
+// plugin declares a minimum of 10.11, so that is what it runs on.
+func (a *testAPI) GetServerVersion() string { return "10.11.0" }
 
 func (a *testAPI) RegisterCommand(command *model.Command) error { return nil }
 
