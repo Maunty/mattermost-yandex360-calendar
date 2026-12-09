@@ -3,6 +3,8 @@ package main
 import (
 	"time"
 
+	"github.com/mattermost/mattermost/server/public/model"
+
 	"github.com/maunty/mattermost-yandex360-calendar/server/internal/calendar"
 )
 
@@ -10,6 +12,21 @@ import (
 // kept. It outlives any plausible restart, which is what stops a restart from
 // sending the same Reminder twice.
 const sentRecordFloor = 48 * time.Hour
+
+// How a Daily Summary deals with a calendar it has not been able to read.
+const (
+	// summaryFreshness is how recent the last successful read must be for a
+	// summary to rely on it. Polls run every ten minutes, so anything older
+	// means reads have been failing, and Events added since would be missing.
+	summaryFreshness = 2 * time.Hour
+	// summaryPatience is how long a summary waits for a read before the person
+	// is told it could not be done: at least this long past the summary time,
+	// with reads failing for at least this long. Waiting covers somebody who
+	// has only just connected and a plugin that has just restarted; the
+	// deadline makes sure a broken read is never passed off as an empty day,
+	// or as silence.
+	summaryPatience = time.Hour
+)
 
 // RunDelivery decides which messages have come due and sends them. Like the
 // poll, it takes the current time as a value.
@@ -127,6 +144,19 @@ func (p *Plugin) sendDailySummary(userID string, settings Settings, state *SyncS
 	dayStart := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, loc)
 	dayEnd := dayStart.AddDate(0, 0, 1)
 
+	// An empty cache is not an empty day. Until a recent read covers the
+	// whole day, the summary waits, and the day is not marked as sent, so a
+	// later run can still send it.
+	var post *model.Post
+	switch {
+	case readCovers(state, dayEnd, now):
+		post = dailySummaryPost(dayStart, occurrencesOn(state.Occurrences, dayStart, dayEnd), loc)
+	case gaveUpWaiting(state, due, now):
+		post = summaryUnavailablePost(dayStart, loc)
+	default:
+		return
+	}
+
 	// Keyed by the person's own local day, so exactly one goes out per day
 	// however many times this runs.
 	first, err := p.store.MarkSummarySent(userID, dayStart, sentRecordFloor)
@@ -138,9 +168,29 @@ func (p *Plugin) sendDailySummary(userID string, settings Settings, state *SyncS
 		return
 	}
 
-	if err := p.dm(userID, dailySummaryPost(dayStart, occurrencesOn(state.Occurrences, dayStart, dayEnd), loc)); err != nil {
+	if err := p.dm(userID, post); err != nil {
 		p.client.Log.Error("Could not send a daily summary", "user_id", userID, "error", err.Error())
 	}
+}
+
+// readCovers says whether the cached occurrences can be trusted up to until:
+// the calendar has been read recently, and that read reached far enough.
+func readCovers(state *SyncState, until, now time.Time) bool {
+	if state.LastSuccessAt.IsZero() || now.Sub(state.LastSuccessAt) > summaryFreshness {
+		return false
+	}
+	return !state.CachedThrough.Before(until)
+}
+
+// gaveUpWaiting says whether a summary has waited long enough for a read that
+// is not coming. Not having been read is not enough: reads must actually have
+// been failing, so a person who has just connected, or a plugin that has just
+// restarted, is given the read that is about to happen.
+func gaveUpWaiting(state *SyncState, due, now time.Time) bool {
+	if now.Before(due.Add(summaryPatience)) || state.FailingSince.IsZero() {
+		return false
+	}
+	return now.Sub(state.FailingSince) >= summaryPatience
 }
 
 // occurrencesOn is the part of the cached window that falls on one day, in

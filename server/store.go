@@ -116,6 +116,10 @@ type SyncState struct {
 	NextPollAt time.Time
 	// LastSuccessAt lets a person tell an empty day from a broken Connection.
 	LastSuccessAt time.Time
+	// FailingSince is when the current run of failed polls began, and zero
+	// while polls succeed. It is the evidence that a calendar cannot be read,
+	// as opposed to not having been read yet.
+	FailingSince time.Time
 }
 
 // Store is every piece of state the plugin keeps, and the only place that

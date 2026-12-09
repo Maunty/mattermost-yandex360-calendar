@@ -85,6 +85,9 @@ func (p *Plugin) pollUser(ctx context.Context, userID string, now time.Time) err
 		state.NextPollAt = now.Add(wait)
 	}
 	if pollErr != nil {
+		if state.FailingSince.IsZero() {
+			state.FailingSince = now
+		}
 		if saveErr := p.store.SaveSyncState(userID, state); saveErr != nil {
 			p.client.Log.Warn("Could not save sync state", "user_id", userID, "error", saveErr.Error())
 		}
@@ -93,6 +96,7 @@ func (p *Plugin) pollUser(ctx context.Context, userID string, now time.Time) err
 	}
 
 	state.LastSuccessAt = now
+	state.FailingSince = time.Time{}
 	if err := p.store.SaveSyncState(userID, state); err != nil {
 		return err
 	}
