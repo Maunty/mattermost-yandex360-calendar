@@ -14,7 +14,7 @@ is approved.
 
 ## What you need
 
-- A Mattermost server in the 11 series or later.
+- A Mattermost server at version 10.11 or later (tested on 10.11.10 and 11.11.x).
 - Permission to register an application at [oauth.yandex.ru](https://oauth.yandex.ru/).
 - Your users' accounts in a Yandex 360 for Business organization. Standalone
   Accounts (Yandex accounts that belong to no organization) are not supported

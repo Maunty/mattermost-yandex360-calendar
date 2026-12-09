@@ -23,12 +23,14 @@ func manifest(t *testing.T) map[string]any {
 	return parsed
 }
 
-func TestTheManifestTargetsTheElevenSeries(t *testing.T) {
-	// Version 12 is not released, and requiring it would exclude every
-	// currently supported extended-support deployment.
+func TestTheManifestSupportsTheTenElevenESR(t *testing.T) {
+	// A deployment we serve runs Team Edition 10.11.10, so the floor is the
+	// 10.11 extended-support line. Patch releases within it share one plugin
+	// API, hence 10.11.0 rather than 10.11.10. Raise the floor only once that
+	// deployment has upgraded: raising it strands everyone still on 10.11.
 	version, _ := manifest(t)["min_server_version"].(string)
-	if !strings.HasPrefix(version, "11.") {
-		t.Errorf("min_server_version is %q, want something in the 11 series", version)
+	if version != "10.11.0" {
+		t.Errorf("min_server_version is %q, want 10.11.0", version)
 	}
 }
 

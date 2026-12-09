@@ -1,9 +1,9 @@
 # A Mattermost server to develop against
 
 The plugin runs inside Mattermost, so there is a limit to what the test suite
-can tell you. This is a real server in the 11 series with a real database, so
-the bundle can actually be installed and the consent flow actually walked
-through.
+can tell you. This is a real server at the plugin's 10.11 floor with a real
+database, so the bundle can actually be installed and the consent flow actually
+walked through.
 
 **This is a development server.** Plain HTTP, an unauthenticated admin socket
 inside the container, plugin signature checks off, email verification off, a
