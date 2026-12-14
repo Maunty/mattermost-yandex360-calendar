@@ -63,5 +63,5 @@ The Lead Time an administrator sets for everyone who has not chosen their own.
 _Avoid_: global lead time, admin setting
 
 **Daily Summary**:
-The once-a-day message listing that person's Events for the day.
+The once-a-day message listing that person's Events for the day. A day with no Events gets no Daily Summary.
 _Avoid_: agenda, daily agenda, digest, brief
