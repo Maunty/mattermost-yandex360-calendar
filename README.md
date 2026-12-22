@@ -9,7 +9,7 @@ two kinds of direct message:
   is, and linking to the Telemost call if there is one. Each person chooses how
   many minutes ahead, from 0 to 60; anybody who doesn't choose gets the
   server's default, ten minutes unless an administrator changes it.
-- **A daily summary**, once each morning, listing that day's events.
+- **A daily summary**, once each morning, listing that day's events (skipped on days with none).
 
 Connecting is one command. You run `/yacal connect`, approve access on Yandex's
 own consent screen, and the window closes. You never type a password or a token

@@ -52,20 +52,23 @@ func TestTheDailySummaryIsInStartOrder(t *testing.T) {
 	}
 }
 
-func TestAClearDayStillGetsAMessage(t *testing.T) {
+func TestAClearDayGetsNoMessage(t *testing.T) {
 	earlier := moment(2026, 9, 24, 7, 30)
 	h := connectedHarness(t, earlier)
-	h.calendar("events-1000001")
+	calendar := h.calendar("events-1000001")
 	h.plugin.RunPoll(earlier)
 
 	h.plugin.RunDelivery(moment(2026, 9, 24, 8, 0))
-
-	summaries := h.summaries()
-	if len(summaries) != 1 {
-		t.Fatalf("got %d summaries for an empty day, want one saying so", len(summaries))
+	if summaries := h.summaries(); len(summaries) != 0 {
+		t.Fatalf("got %d summaries for an empty day, want none:\n%s", len(summaries), allText(summaries))
 	}
-	if !strings.Contains(strings.ToLower(summaries[0].Message), "clear") {
-		t.Errorf("an empty day did not say it was clear:\n%s", summaries[0].Message)
+
+	// An Event added later that day does not bring a late summary.
+	calendar.Put("a", timedEvent("a", "Late add", moment(2026, 9, 24, 16, 0), moment(2026, 9, 24, 17, 0)))
+	h.plugin.RunPoll(moment(2026, 9, 24, 12, 0))
+	h.plugin.RunDelivery(moment(2026, 9, 24, 12, 0))
+	if summaries := h.summaries(); len(summaries) != 0 {
+		t.Fatalf("an Event added after an empty morning brought a summary:\n%s", allText(summaries))
 	}
 }
 
@@ -102,7 +105,8 @@ func TestExactlyOneDailySummaryPerDay(t *testing.T) {
 func TestARestartDoesNotResendTheDailySummary(t *testing.T) {
 	earlier := moment(2026, 9, 24, 7, 30)
 	h := connectedHarness(t, earlier)
-	h.calendar("events-1000001")
+	calendar := h.calendar("events-1000001")
+	calendar.Put("d24", timedEvent("d24", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
 	h.plugin.RunPoll(earlier)
 	h.plugin.RunDelivery(moment(2026, 9, 24, 8, 0))
 	h.clearPosts()
@@ -123,7 +127,9 @@ func TestARestartDoesNotResendTheDailySummary(t *testing.T) {
 func TestTheNextDayGetsItsOwnSummary(t *testing.T) {
 	earlier := moment(2026, 9, 24, 7, 30)
 	h := connectedHarness(t, earlier)
-	h.calendar("events-1000001")
+	calendar := h.calendar("events-1000001")
+	calendar.Put("d24", timedEvent("d24", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
+	calendar.Put("d25", timedEvent("d25", "Standup", moment(2026, 9, 25, 10, 0), moment(2026, 9, 25, 10, 30)))
 	h.plugin.RunPoll(earlier)
 
 	h.plugin.RunDelivery(moment(2026, 9, 24, 8, 0))
@@ -138,7 +144,8 @@ func TestTheNextDayGetsItsOwnSummary(t *testing.T) {
 func TestTheDeliveryTimeCanBeChanged(t *testing.T) {
 	earlier := moment(2026, 9, 24, 5, 30)
 	h := connectedHarness(t, earlier)
-	h.calendar("events-1000001")
+	calendar := h.calendar("events-1000001")
+	calendar.Put("d24", timedEvent("d24", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
 
 	response := h.command("/yacal summary 06:30", earlier)
 	if !strings.Contains(response.Text, "06:30") {
@@ -176,7 +183,8 @@ func TestARubbishDeliveryTimeIsRefusedWithoutChangingAnything(t *testing.T) {
 func TestTheSummaryArrivesInTheReadersOwnTimezone(t *testing.T) {
 	earlier := moment(2026, 9, 24, 7, 30)
 	h := connectedHarness(t, earlier)
-	h.calendar("events-1000001")
+	calendar := h.calendar("events-1000001")
+	calendar.Put("d24", timedEvent("d24", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
 	h.api.setTimezone("Europe/Berlin")
 	h.plugin.RunPoll(earlier)
 
@@ -194,7 +202,9 @@ func TestTheSummaryArrivesInTheReadersOwnTimezone(t *testing.T) {
 
 func TestChangingTimezoneMovesTheNextSummary(t *testing.T) {
 	h := connectedHarness(t, moment(2026, 9, 24, 7, 30))
-	h.calendar("events-1000001")
+	calendar := h.calendar("events-1000001")
+	calendar.Put("d24", timedEvent("d24", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
+	calendar.Put("d25", timedEvent("d25", "Standup", moment(2026, 9, 25, 10, 0), moment(2026, 9, 25, 10, 30)))
 	h.plugin.RunPoll(moment(2026, 9, 24, 7, 30))
 	h.plugin.RunDelivery(moment(2026, 9, 24, 8, 0)) // Moscow's eight
 	h.clearPosts()
@@ -217,6 +227,7 @@ func TestTheSummaryCanBeTurnedOffAndOnWithoutTouchingReminders(t *testing.T) {
 	h := connectedHarness(t, earlier)
 	calendar := h.calendar("events-1000001")
 	calendar.Put("a", timedEvent("a", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
+	calendar.Put("d25", timedEvent("d25", "Standup", moment(2026, 9, 25, 10, 0), moment(2026, 9, 25, 10, 30)))
 
 	h.command("/yacal summary off", earlier)
 	h.clearPosts()
@@ -332,7 +343,8 @@ func TestSettingsSurviveDeactivationAndReactivation(t *testing.T) {
 func TestTheSummaryIsADirectMessage(t *testing.T) {
 	earlier := moment(2026, 9, 24, 7, 30)
 	h := connectedHarness(t, earlier)
-	h.calendar("events-1000001")
+	calendar := h.calendar("events-1000001")
+	calendar.Put("d24", timedEvent("d24", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
 	h.plugin.RunPoll(earlier)
 
 	h.plugin.RunDelivery(moment(2026, 9, 24, 8, 0))

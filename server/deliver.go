@@ -147,10 +147,14 @@ func (p *Plugin) sendDailySummary(userID string, settings Settings, state *SyncS
 	// An empty cache is not an empty day. Until a recent read covers the
 	// whole day, the summary waits, and the day is not marked as sent, so a
 	// later run can still send it.
+	// A day with no Events sends nothing, but is still marked as sent, so an
+	// Event added later in the day does not bring a summary in the afternoon.
 	var post *model.Post
 	switch {
 	case readCovers(state, dayEnd, now):
-		post = dailySummaryPost(dayStart, occurrencesOn(state.Occurrences, dayStart, dayEnd), loc)
+		if occurrences := occurrencesOn(state.Occurrences, dayStart, dayEnd); len(occurrences) > 0 {
+			post = dailySummaryPost(dayStart, occurrences, loc)
+		}
 	case gaveUpWaiting(state, due, now):
 		post = summaryUnavailablePost(dayStart, loc)
 	default:
@@ -164,7 +168,7 @@ func (p *Plugin) sendDailySummary(userID string, settings Settings, state *SyncS
 		p.client.Log.Error("Could not record a daily summary", "user_id", userID, "error", err.Error())
 		return
 	}
-	if !first {
+	if !first || post == nil {
 		return
 	}
 

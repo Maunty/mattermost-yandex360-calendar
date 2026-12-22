@@ -170,9 +170,8 @@ func humaniseLead(lead time.Duration) string {
 	}
 }
 
-// dailySummaryPost lists a day. An empty day is still worth a message: the
-// person learns their day is clear rather than wondering whether the plugin
-// is working.
+// dailySummaryPost lists a day. The Daily Summary is not sent for an empty
+// day, but /yacal today still says the day is clear.
 func dailySummaryPost(day time.Time, occurrences []calendar.Occurrence, loc *time.Location) *model.Post {
 	heading := fmt.Sprintf("#### %s", day.In(loc).Format("Monday, 2 January"))
 

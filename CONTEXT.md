@@ -63,5 +63,9 @@ The Lead Time an administrator sets for everyone who has not chosen their own.
 _Avoid_: global lead time, admin setting
 
 **Daily Summary**:
-The once-a-day message listing that person's Events for the day.
+The once-a-day message listing that person's Events for the whole day, including any that have already ended. A Clear Day gets no Daily Summary.
 _Avoid_: agenda, daily agenda, digest, brief
+
+**Clear Day**:
+A day with none of A person's Events on it. An all-day Event, or one marked as free time, means the day is not clear. A day that has been settled as clear stays clear for the Daily Summary, even if an Event is added to it later; that Event still gets its Reminder.
+_Avoid_: blank day, empty day, free day
