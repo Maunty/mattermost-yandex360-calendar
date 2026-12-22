@@ -25,7 +25,7 @@ func TestAChosenLeadTimeIsHonoured(t *testing.T) {
 	start := moment(2026, 9, 24, 10, 0)
 	h := standupAt(t, start)
 
-	response := h.command("/yacal reminders 1", start.Add(-time.Hour))
+	response := h.command("/ya360 reminders 1", start.Add(-time.Hour))
 	if !strings.Contains(response.Text, "a minute") {
 		t.Errorf("choosing a Lead Time was not confirmed: %s", response.Text)
 	}
@@ -49,7 +49,7 @@ func TestAChosenLeadTimeIsHonoured(t *testing.T) {
 func TestALeadTimeOfZeroRemindsInTheLastMinute(t *testing.T) {
 	start := moment(2026, 9, 24, 10, 0)
 	h := standupAt(t, start)
-	h.command("/yacal reminders 0", start.Add(-time.Hour))
+	h.command("/ya360 reminders 0", start.Add(-time.Hour))
 
 	h.plugin.RunDelivery(start.Add(-90 * time.Second))
 	if messages := h.reminders(); len(messages) != 0 {
@@ -64,7 +64,7 @@ func TestALeadTimeOfZeroRemindsInTheLastMinute(t *testing.T) {
 	if !strings.Contains(messages[0].Message, "less than a minute") {
 		t.Errorf("20 seconds before the start should say less than a minute: %q", messages[0].Message)
 	}
-	if shown := h.command("/yacal settings", start).Text; !strings.Contains(shown, "in the last minute before each event (your choice)") {
+	if shown := h.command("/ya360 settings", start).Text; !strings.Contains(shown, "in the last minute before each event (your choice)") {
 		t.Errorf("settings does not describe a Lead Time of 0 as it works:\n%s", shown)
 	}
 }
@@ -72,7 +72,7 @@ func TestALeadTimeOfZeroRemindsInTheLastMinute(t *testing.T) {
 func TestALeadTimeOfZeroNeverRemindsAfterTheStart(t *testing.T) {
 	start := moment(2026, 9, 24, 10, 0)
 	h := standupAt(t, start)
-	h.command("/yacal reminders 0", start.Add(-time.Hour))
+	h.command("/ya360 reminders 0", start.Add(-time.Hour))
 
 	// The delivery runs straddle the start without landing inside the last
 	// minute before it.
@@ -90,7 +90,7 @@ func TestAReminderIsNeverLaterThanTheLeadTime(t *testing.T) {
 	for _, lead := range []int{0, 1, 5, 10} {
 		for phase := time.Duration(0); phase < time.Minute; phase += 7 * time.Second {
 			h := standupAt(t, start)
-			h.command("/yacal reminders "+strconv.Itoa(lead), start.Add(-time.Hour))
+			h.command("/ya360 reminders "+strconv.Itoa(lead), start.Add(-time.Hour))
 
 			// Delivery wakes once a minute, at whatever second it happens to.
 			var remaining time.Duration
@@ -115,7 +115,7 @@ func TestAChoiceSurvivesAChangeToTheServerDefault(t *testing.T) {
 	start := moment(2026, 9, 24, 10, 0)
 	h := standupAt(t, start)
 	// Chosen, even though it equals the Server Default at the time.
-	h.command("/yacal reminders 10", start.Add(-time.Hour))
+	h.command("/ya360 reminders 10", start.Add(-time.Hour))
 
 	h.setServerDefault(5)
 	h.plugin.RunDelivery(start.Add(-10 * time.Minute))
@@ -123,7 +123,7 @@ func TestAChoiceSurvivesAChangeToTheServerDefault(t *testing.T) {
 	if messages := h.reminders(); len(messages) != 1 {
 		t.Errorf("got %d reminders 10 minutes before for somebody who chose 10, want one", len(messages))
 	}
-	if shown := h.command("/yacal settings", start).Text; !strings.Contains(shown, "10 minutes before each event (your choice)") {
+	if shown := h.command("/ya360 settings", start).Text; !strings.Contains(shown, "10 minutes before each event (your choice)") {
 		t.Errorf("settings does not show the choice:\n%s", shown)
 	}
 }
@@ -142,7 +142,7 @@ func TestSomebodyWhoNeverChoseFollowsTheServerDefault(t *testing.T) {
 	if messages := h.reminders(); len(messages) != 1 {
 		t.Errorf("got %d reminders 6 minutes before a 5-minute Server Default, want one", len(messages))
 	}
-	if shown := h.command("/yacal settings", start).Text; !strings.Contains(shown, "5 minutes before each event (server default)") {
+	if shown := h.command("/ya360 settings", start).Text; !strings.Contains(shown, "5 minutes before each event (server default)") {
 		t.Errorf("settings does not show the Server Default:\n%s", shown)
 	}
 }
@@ -150,9 +150,9 @@ func TestSomebodyWhoNeverChoseFollowsTheServerDefault(t *testing.T) {
 func TestDefaultRestoresFollowingTheServerDefault(t *testing.T) {
 	start := moment(2026, 9, 24, 10, 0)
 	h := standupAt(t, start)
-	h.command("/yacal reminders 30", start.Add(-time.Hour))
+	h.command("/ya360 reminders 30", start.Add(-time.Hour))
 
-	response := h.command("/yacal reminders default", start.Add(-time.Hour))
+	response := h.command("/ya360 reminders default", start.Add(-time.Hour))
 	if !strings.Contains(response.Text, "10 minutes") {
 		t.Errorf("going back to the Server Default was not confirmed: %s", response.Text)
 	}
@@ -161,7 +161,7 @@ func TestDefaultRestoresFollowingTheServerDefault(t *testing.T) {
 	if messages := h.reminders(); len(messages) != 0 {
 		t.Errorf("the abandoned choice still applied:\n%s", allText(messages))
 	}
-	if shown := h.command("/yacal settings", start).Text; !strings.Contains(shown, "(server default)") {
+	if shown := h.command("/ya360 settings", start).Text; !strings.Contains(shown, "(server default)") {
 		t.Errorf("settings does not show the Server Default:\n%s", shown)
 	}
 }
@@ -169,12 +169,12 @@ func TestDefaultRestoresFollowingTheServerDefault(t *testing.T) {
 func TestDefaultLeavesRemindersOffIfTheyWereOff(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h := connectedHarness(t, now)
-	h.command("/yacal reminders 30", now)
-	h.command("/yacal reminders off", now)
+	h.command("/ya360 reminders 30", now)
+	h.command("/ya360 reminders off", now)
 
-	h.command("/yacal reminders default", now)
+	h.command("/ya360 reminders default", now)
 
-	if shown := h.command("/yacal settings", now).Text; !strings.Contains(shown, "| Reminders | off") {
+	if shown := h.command("/ya360 settings", now).Text; !strings.Contains(shown, "| Reminders | off") {
 		t.Errorf("default turned reminders back on:\n%s", shown)
 	}
 }
@@ -182,12 +182,12 @@ func TestDefaultLeavesRemindersOffIfTheyWereOff(t *testing.T) {
 func TestOffAndOnKeepTheChosenLeadTime(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h := connectedHarness(t, now)
-	h.command("/yacal reminders 30", now)
+	h.command("/ya360 reminders 30", now)
 
-	h.command("/yacal reminders off", now)
-	h.command("/yacal reminders on", now)
+	h.command("/ya360 reminders off", now)
+	h.command("/ya360 reminders on", now)
 
-	if shown := h.command("/yacal settings", now).Text; !strings.Contains(shown, "on, 30 minutes before each event (your choice)") {
+	if shown := h.command("/ya360 settings", now).Text; !strings.Contains(shown, "on, 30 minutes before each event (your choice)") {
 		t.Errorf("pausing reminders lost the chosen Lead Time:\n%s", shown)
 	}
 }
@@ -195,9 +195,9 @@ func TestOffAndOnKeepTheChosenLeadTime(t *testing.T) {
 func TestChoosingALeadTimeTurnsRemindersBackOn(t *testing.T) {
 	start := moment(2026, 9, 24, 10, 0)
 	h := standupAt(t, start)
-	h.command("/yacal reminders off", start.Add(-time.Hour))
+	h.command("/ya360 reminders off", start.Add(-time.Hour))
 
-	h.command("/yacal reminders 30", start.Add(-time.Hour))
+	h.command("/ya360 reminders 30", start.Add(-time.Hour))
 	h.plugin.RunDelivery(start.Add(-25 * time.Minute))
 
 	if messages := h.reminders(); len(messages) != 1 {
@@ -209,14 +209,14 @@ func TestAnUnacceptableLeadTimeIsRefusedWithoutChangingAnything(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	for _, value := range []string{"75", "-1", "1.5", "soon", "61"} {
 		h := connectedHarness(t, now)
-		h.command("/yacal reminders off", now)
+		h.command("/ya360 reminders off", now)
 
-		response := h.command("/yacal reminders "+value, now)
+		response := h.command("/ya360 reminders "+value, now)
 
 		if !strings.Contains(response.Text, "0") || !strings.Contains(response.Text, "60") {
 			t.Errorf("refusing %q does not say what is accepted: %s", value, response.Text)
 		}
-		shown := h.command("/yacal settings", now).Text
+		shown := h.command("/ya360 settings", now).Text
 		if !strings.Contains(shown, "| Reminders | off, 10 minutes before each event (server default)") {
 			t.Errorf("refusing %q changed the settings:\n%s", value, shown)
 		}
@@ -226,11 +226,11 @@ func TestAnUnacceptableLeadTimeIsRefusedWithoutChangingAnything(t *testing.T) {
 func TestShorteningAfterAReminderWasSentSendsNoSecondOne(t *testing.T) {
 	start := moment(2026, 9, 24, 10, 0)
 	h := standupAt(t, start)
-	h.command("/yacal reminders 30", start.Add(-time.Hour))
+	h.command("/ya360 reminders 30", start.Add(-time.Hour))
 	h.plugin.RunDelivery(start.Add(-30 * time.Minute))
 	h.clearPosts()
 
-	h.command("/yacal reminders 5", start.Add(-20*time.Minute))
+	h.command("/ya360 reminders 5", start.Add(-20*time.Minute))
 	for offset := 6; offset >= 0; offset-- {
 		h.plugin.RunDelivery(start.Add(-time.Duration(offset) * time.Minute))
 	}
@@ -245,7 +245,7 @@ func TestLengtheningRemindsOnTheNextRunWithTheRealTimeLeft(t *testing.T) {
 	h := standupAt(t, start)
 	h.plugin.RunDelivery(start.Add(-30 * time.Minute))
 
-	h.command("/yacal reminders 45", start.Add(-30*time.Minute))
+	h.command("/ya360 reminders 45", start.Add(-30*time.Minute))
 	h.plugin.RunDelivery(start.Add(-29 * time.Minute))
 
 	messages := h.reminders()
@@ -271,7 +271,7 @@ func TestTheServerDefaultFallsBackAndIsCapped(t *testing.T) {
 		h := connectedHarness(t, now)
 		h.setServerDefault(c.minutes)
 
-		shown := h.command("/yacal settings", now).Text
+		shown := h.command("/ya360 settings", now).Text
 		if !strings.Contains(shown, c.want+" before each event (server default)") {
 			t.Errorf("a Server Default of %d should mean %s:\n%s", c.minutes, c.want, shown)
 		}
@@ -282,7 +282,7 @@ func TestSettingsDoesNotClaimOneLeadTimeForEverybody(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h := connectedHarness(t, now)
 
-	if shown := h.command("/yacal settings", now).Text; strings.Contains(shown, "whole server") {
+	if shown := h.command("/ya360 settings", now).Text; strings.Contains(shown, "whole server") {
 		t.Errorf("settings still says an administrator sets the Lead Time for everybody:\n%s", shown)
 	}
 }
@@ -290,7 +290,7 @@ func TestSettingsDoesNotClaimOneLeadTimeForEverybody(t *testing.T) {
 func TestAChosenLeadTimeSurvivesDeactivationAndReactivation(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h := connectedHarness(t, now)
-	h.command("/yacal reminders 1", now)
+	h.command("/ya360 reminders 1", now)
 
 	if err := h.plugin.OnDeactivate(); err != nil {
 		t.Fatalf("OnDeactivate: %v", err)
@@ -299,7 +299,7 @@ func TestAChosenLeadTimeSurvivesDeactivationAndReactivation(t *testing.T) {
 		t.Fatalf("OnActivate: %v", err)
 	}
 
-	if shown := h.command("/yacal settings", now).Text; !strings.Contains(shown, "a minute before each event (your choice)") {
+	if shown := h.command("/ya360 settings", now).Text; !strings.Contains(shown, "a minute before each event (your choice)") {
 		t.Errorf("the chosen Lead Time did not survive:\n%s", shown)
 	}
 }
@@ -308,8 +308,8 @@ func TestHelpListsTheLeadTimeCommands(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h := connectedHarness(t, now)
 
-	shown := h.command("/yacal help", now).Text
-	for _, want := range []string{"/yacal reminders <minutes>", "/yacal reminders default"} {
+	shown := h.command("/ya360 help", now).Text
+	for _, want := range []string{"/ya360 reminders <minutes>", "/ya360 reminders default"} {
 		if !strings.Contains(shown, want) {
 			t.Errorf("help does not list %q:\n%s", want, shown)
 		}
@@ -322,7 +322,7 @@ func TestTheMessageAfterConnectingStatesTheLeadTime(t *testing.T) {
 	h.consent(now)
 
 	shown := allText(h.messages())
-	for _, want := range []string{"10 minutes before each event", "/yacal reminders <minutes>"} {
+	for _, want := range []string{"10 minutes before each event", "/ya360 reminders <minutes>"} {
 		if !strings.Contains(shown, want) {
 			t.Errorf("the message after connecting does not say %q:\n%s", want, shown)
 		}

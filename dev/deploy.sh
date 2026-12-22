@@ -125,7 +125,7 @@ cat <<EOF
 Deployed and enabled.
 
   Configure it:  $server_url/admin_console/plugins/plugin_$plugin_id
-  Then, in any channel:  /yacal help
+  Then, in any channel:  /ya360 help
 
 Until the Yandex client ID and secret are set, every command will say so and
 name what is missing. docs/admin-setup.md explains where those come from.

@@ -171,7 +171,7 @@ func humaniseLead(lead time.Duration) string {
 }
 
 // dailySummaryPost lists a day. The Daily Summary is not sent for an empty
-// day, but /yacal today still says the day is clear.
+// day, but /ya360 today still says the day is clear.
 func dailySummaryPost(day time.Time, occurrences []calendar.Occurrence, loc *time.Location) *model.Post {
 	heading := fmt.Sprintf("#### %s", day.In(loc).Format("Monday, 2 January"))
 
@@ -200,10 +200,10 @@ func dailySummaryPost(day time.Time, occurrences []calendar.Occurrence, loc *tim
 func summaryUnavailablePost(day time.Time, loc *time.Location) *model.Post {
 	heading := fmt.Sprintf("#### %s", day.In(loc).Format("Monday, 2 January"))
 	return &model.Post{Message: heading + "\nI could not read your Yandex Calendar in time for today's summary, " +
-		"so I cannot tell you what is on today. Run `/yacal today` to try again."}
+		"so I cannot tell you what is on today. Run `/ya360 today` to try again."}
 }
 
-// todayPost answers /yacal today. It is the Daily Summary's content on demand,
+// todayPost answers /ya360 today. It is the Daily Summary's content on demand,
 // which is what a person asking for it expects to see.
 func todayPost(day time.Time, occurrences []calendar.Occurrence, loc *time.Location) *model.Post {
 	return dailySummaryPost(day, occurrences, loc)

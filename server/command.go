@@ -12,7 +12,24 @@ import (
 	"github.com/mattermost/mattermost/server/public/plugin"
 )
 
-const commandTrigger = "yacal"
+const commandTrigger = "ya360"
+
+// legacyTrigger is the command's old name, kept working for one release so
+// that people with the habit, and bot messages already sent that name it, are
+// not left at a dead end. Remove it in the release after the rename.
+const legacyTrigger = "yacal"
+
+const legacyNotice = "`/" + legacyTrigger + "` is now `/" + commandTrigger + "`, and the old name will stop working in a future release."
+
+// legacyCommandDefinition registers the old name without autocomplete, so it
+// answers but is not advertised.
+func legacyCommandDefinition() *model.Command {
+	return &model.Command{
+		Trigger:     legacyTrigger,
+		DisplayName: "Yandex Calendar (old name)",
+		Description: "The old name of /" + commandTrigger + ".",
+	}
+}
 
 // commandDefinition registers the command and the autocomplete data that lets
 // somebody discover the subcommands without memorising them.
@@ -71,6 +88,25 @@ func (p *Plugin) ExecuteCommand(_ *plugin.Context, args *model.CommandArgs) (*mo
 }
 
 func (p *Plugin) executeCommand(ctx context.Context, args *model.CommandArgs, now time.Time) *model.CommandResponse {
+	response := p.runCommand(ctx, args, now)
+	if !isLegacyCommand(args.Command) {
+		return response
+	}
+	if response.Text == "" {
+		response.ResponseType = model.CommandResponseTypeEphemeral
+		response.Text = legacyNotice
+	} else {
+		response.Text = legacyNotice + "\n\n" + response.Text
+	}
+	return response
+}
+
+func isLegacyCommand(command string) bool {
+	fields := strings.Fields(command)
+	return len(fields) > 0 && strings.EqualFold(fields[0], "/"+legacyTrigger)
+}
+
+func (p *Plugin) runCommand(ctx context.Context, args *model.CommandArgs, now time.Time) *model.CommandResponse {
 	fields := strings.Fields(args.Command)
 	var subcommand string
 	if len(fields) > 1 {
@@ -113,16 +149,16 @@ func (p *Plugin) helpText() string {
 	b.WriteString("I send you a reminder shortly before each of your events, and a summary of your day each morning.\n")
 	b.WriteString("I only ever read your calendar: I never create, change or delete anything in it.\n\n")
 	b.WriteString("| Command | What it does |\n|---|---|\n")
-	b.WriteString("| `/yacal connect` | Connect your Yandex Calendar |\n")
-	b.WriteString("| `/yacal disconnect` | Disconnect it and stop all messages |\n")
-	b.WriteString("| `/yacal today` | List today's events |\n")
-	b.WriteString("| `/yacal settings` | Show your current choices |\n")
-	b.WriteString("| `/yacal reminders on\\|off` | Turn reminders before each event on or off |\n")
-	b.WriteString("| `/yacal reminders <minutes>` | Choose how many minutes before each event reminders arrive, from 0 to 60 |\n")
-	b.WriteString("| `/yacal reminders default` | Follow the server's default again |\n")
-	b.WriteString("| `/yacal summary on\\|off` | Turn the daily summary on or off |\n")
-	b.WriteString("| `/yacal summary HH:MM` | Choose when the daily summary arrives |\n")
-	b.WriteString("| `/yacal help` | Show this |\n")
+	b.WriteString("| `/ya360 connect` | Connect your Yandex Calendar |\n")
+	b.WriteString("| `/ya360 disconnect` | Disconnect it and stop all messages |\n")
+	b.WriteString("| `/ya360 today` | List today's events |\n")
+	b.WriteString("| `/ya360 settings` | Show your current choices |\n")
+	b.WriteString("| `/ya360 reminders on\\|off` | Turn reminders before each event on or off |\n")
+	b.WriteString("| `/ya360 reminders <minutes>` | Choose how many minutes before each event reminders arrive, from 0 to 60 |\n")
+	b.WriteString("| `/ya360 reminders default` | Follow the server's default again |\n")
+	b.WriteString("| `/ya360 summary on\\|off` | Turn the daily summary on or off |\n")
+	b.WriteString("| `/ya360 summary HH:MM` | Choose when the daily summary arrives |\n")
+	b.WriteString("| `/ya360 help` | Show this |\n")
 
 	if !p.getConfiguration().IsConfigured() {
 		b.WriteString(fmt.Sprintf("\nI am not set up yet: an administrator needs to supply %s in the System Console.",
@@ -137,7 +173,7 @@ func (p *Plugin) commandConnect(args *model.CommandArgs) *model.CommandResponse 
 	// broken Connection tells the person to run it.
 	if connection, err := p.store.Connection(args.UserId); err == nil && connection.Active {
 		return ephemeral(fmt.Sprintf(
-			"Your Yandex Calendar is already connected as **%s**. Run `/yacal disconnect` first if you want to connect a different account.",
+			"Your Yandex Calendar is already connected as **%s**. Run `/ya360 disconnect` first if you want to connect a different account.",
 			sanitise(connection.YandexLogin)))
 	} else if err != nil && !isNotConnected(err) {
 		p.client.Log.Warn("Could not read a Connection before connecting", "error", err.Error())
@@ -192,7 +228,7 @@ func (p *Plugin) commandToday(ctx context.Context, args *model.CommandArgs, now 
 	occurrences, err := p.readCalendars(ctx, connection, from, to, now)
 	if err != nil {
 		p.recordFailure(connection, err)
-		p.client.Log.Warn("Could not read a calendar for /yacal today",
+		p.client.Log.Warn("Could not read a calendar for /ya360 today",
 			"user_id", args.UserId, "error", err.Error())
 		return ephemeral(p.readFailureMessage(err))
 	}
@@ -279,14 +315,14 @@ func (p *Plugin) commandReminders(args *model.CommandArgs, rest []string) *model
 	})
 }
 
-// leadTimeUsage says everything `/yacal reminders` accepts.
+// leadTimeUsage says everything `/ya360 reminders` accepts.
 var leadTimeUsage = fmt.Sprintf(
-	"say `on`, `off`, `default`, or a whole number of minutes from 0 to %d, such as `/yacal reminders 5`", maxLeadMinutes)
+	"say `on`, `off`, `default`, or a whole number of minutes from 0 to %d, such as `/ya360 reminders 5`", maxLeadMinutes)
 
 func (p *Plugin) commandSummary(args *model.CommandArgs, rest []string) *model.CommandResponse {
 	return p.updateSettings(args, func(settings *Settings) (string, error) {
 		if len(rest) == 0 {
-			return "", fmt.Errorf("say `/yacal summary on`, `/yacal summary off`, or a time such as `/yacal summary 08:00`")
+			return "", fmt.Errorf("say `/ya360 summary on`, `/ya360 summary off`, or a time such as `/ya360 summary 08:00`")
 		}
 		value := strings.ToLower(rest[0])
 

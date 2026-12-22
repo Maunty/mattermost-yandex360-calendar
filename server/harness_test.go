@@ -379,7 +379,7 @@ func (h *harness) connect(now time.Time) {
 func (h *harness) consent(now time.Time) {
 	h.t.Helper()
 
-	response := h.command("/yacal connect", now)
+	response := h.command("/ya360 connect", now)
 	link := linkFrom(h.t, response.Text)
 
 	state := queryValue(h.t, link, "state")
