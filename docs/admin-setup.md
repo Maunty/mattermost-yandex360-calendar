@@ -64,17 +64,17 @@ In the System Console, under **Plugins → Yandex Calendar**:
 |---|---|
 | Yandex Client ID | The ClientID from step 1 |
 | Yandex Client Secret | The Client secret from step 1 |
-| Default Reminder Lead Time | How long before an event its reminder is sent, for people who haven't chosen their own with `/yacal reminders <minutes>`. From 1 to 60 minutes; empty or 0 means ten, and anything above 60 is treated as 60. A person's own choice is kept when you change this. |
+| Default Reminder Lead Time | How long before an event its reminder is sent, for people who haven't chosen their own with `/ya360 reminders <minutes>`. From 1 to 60 minutes; empty or 0 means ten, and anything above 60 is treated as 60. A person's own choice is kept when you change this. |
 | At Rest Encryption Key | Generated for you. Leave it alone. |
 
 Until the Client ID and the Client Secret are both set, the plugin does
-nothing: any `/yacal` command answers with what is missing and where to supply
+nothing: any `/ya360` command answers with what is missing and where to supply
 it.
 
 **The encryption key.** Users' Yandex tokens are encrypted with it before they
 are written to the database. Regenerating it makes every stored token
 unreadable, which disconnects every user; they each have to run
-`/yacal connect` again. There is no reason to regenerate it except a suspected
+`/ya360 connect` again. There is no reason to regenerate it except a suspected
 compromise, and if you do, tell people first.
 
 ## 3. Tell people it exists
@@ -82,11 +82,27 @@ compromise, and if you do, tell people first.
 Each person runs:
 
 ```
-/yacal connect
+/ya360 connect
 ```
 
 They get a link, approve access on Yandex's own consent screen, and the window
-closes. `/yacal help` lists everything else.
+closes. `/ya360 help` lists everything else.
+
+## Seeing how much it is used
+
+A system administrator can run:
+
+```
+/ya360 stats
+```
+
+The reply is visible only to you. It gives counts, never names: how many
+people are connected and how many of them need to reconnect, how many have
+reminders and the daily summary on, how many chose their own lead time, how
+many calendars were read in the last 24 hours, and how many are failing to
+read. The plugin keeps no history, so these numbers describe the moment you
+ask. To anyone who is not a system administrator, `stats` is an unknown command,
+and `/ya360 help` does not list it.
 
 ## Why the plugin can be trusted to only read
 
@@ -164,7 +180,7 @@ server's `/plugins/yandex-calendar/oauth/complete`, at an address the person's
 browser can reach. A registered `localhost` address sends everybody on other
 machines to their own computer.
 
-**A user consented but gets nothing, and `/yacal today` says it could not read
+**A user consented but gets nothing, and `/ya360 today` says it could not read
 their calendar.** Check two things. The scope on the Yandex application must be
 `calendar:events.read`, and `calendar:all` doesn't work. And Yandex must have
 approved the application for the calendar API. Either problem makes every read
@@ -185,7 +201,7 @@ A refusal looks the same whatever its cause, so check three things:
 
 The server log shows what Yandex actually answered.
 
-**Nothing arrives, and nothing is in the log.** `/yacal settings` shows each
+**Nothing arrives, and nothing is in the log.** `/ya360 settings` shows each
 person when their calendar was last read successfully. "Not yet" with a live
 connection points at the poll job; a recent time with no messages points at
 their reminder and summary switches, which the same output shows.

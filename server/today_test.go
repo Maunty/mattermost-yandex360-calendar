@@ -8,11 +8,11 @@ import (
 
 // Tickets 04 and 05: today's Events on demand, recurring ones included.
 
-// todayText runs /yacal today and returns what the person was shown.
+// todayText runs /ya360 today and returns what the person was shown.
 func (h *harness) todayText(now time.Time) string {
 	h.t.Helper()
 	h.clearPosts()
-	response := h.command("/yacal today", now)
+	response := h.command("/ya360 today", now)
 
 	posts := h.ephemeralPosts()
 	if len(posts) == 0 {

@@ -30,7 +30,7 @@ func (p *Plugin) handleOAuthComplete(w http.ResponseWriter, r *http.Request, now
 		// error to be debugged, it is an answer.
 		writePage(w, http.StatusOK, completionPage(
 			"Not connected",
-			"Yandex did not grant access, so nothing has been connected. You can run /yacal connect again whenever you like."))
+			"Yandex did not grant access, so nothing has been connected. You can run /ya360 connect again whenever you like."))
 		return
 	}
 
@@ -42,7 +42,7 @@ func (p *Plugin) handleOAuthComplete(w http.ResponseWriter, r *http.Request, now
 		p.client.Log.Warn("Rejected an OAuth callback", "error", err.Error())
 		writePage(w, http.StatusUnauthorized, completionPage(
 			"Not connected",
-			"This sign-in link is no longer valid. Please run /yacal connect in Mattermost and use the new link."))
+			"This sign-in link is no longer valid. Please run /ya360 connect in Mattermost and use the new link."))
 		return
 	}
 
@@ -52,7 +52,7 @@ func (p *Plugin) handleOAuthComplete(w http.ResponseWriter, r *http.Request, now
 		p.client.Log.Warn("An OAuth callback arrived for a different user than started it")
 		writePage(w, http.StatusUnauthorized, completionPage(
 			"Not connected",
-			"This sign-in belongs to a different Mattermost account. Please run /yacal connect again."))
+			"This sign-in belongs to a different Mattermost account. Please run /ya360 connect again."))
 		return
 	}
 
@@ -60,7 +60,7 @@ func (p *Plugin) handleOAuthComplete(w http.ResponseWriter, r *http.Request, now
 	if code == "" {
 		writePage(w, http.StatusBadRequest, completionPage(
 			"Not connected",
-			"Yandex did not send back an authorization code. Please run /yacal connect again."))
+			"Yandex did not send back an authorization code. Please run /ya360 connect again."))
 		return
 	}
 
@@ -70,7 +70,7 @@ func (p *Plugin) handleOAuthComplete(w http.ResponseWriter, r *http.Request, now
 		p.client.Log.Error("Could not exchange an authorization code", "error", err.Error())
 		writePage(w, http.StatusBadGateway, completionPage(
 			"Not connected",
-			"Yandex would not complete the sign-in. Please run /yacal connect again in a moment."))
+			"Yandex would not complete the sign-in. Please run /ya360 connect again in a moment."))
 		return
 	}
 
@@ -79,7 +79,7 @@ func (p *Plugin) handleOAuthComplete(w http.ResponseWriter, r *http.Request, now
 		p.client.Log.Error("Could not read the connected account", "error", err.Error())
 		writePage(w, http.StatusBadGateway, completionPage(
 			"Not connected",
-			"Yandex would not say which account this is. Please run /yacal connect again in a moment."))
+			"Yandex would not say which account this is. Please run /ya360 connect again in a moment."))
 		return
 	}
 
@@ -96,7 +96,7 @@ func (p *Plugin) handleOAuthComplete(w http.ResponseWriter, r *http.Request, now
 		p.client.Log.Error("Could not save a Connection", "error", err.Error())
 		writePage(w, http.StatusInternalServerError, completionPage(
 			"Not connected",
-			"Something went wrong storing the connection. Please run /yacal connect again in a moment."))
+			"Something went wrong storing the connection. Please run /ya360 connect again in a moment."))
 		return
 	}
 
@@ -119,8 +119,8 @@ func (p *Plugin) welcome(connection *Connection) {
 	message := fmt.Sprintf(
 		"Your Yandex Calendar is connected as **%s**.\n\n"+
 			"I will send you a reminder %s, and a summary of your day at %s in your own timezone.\n"+
-			"Run `/yacal reminders <minutes>` to choose how early reminders arrive, `/yacal settings` to see your choices, "+
-			"`/yacal today` to see today, and `/yacal disconnect` to stop.\n\n"+
+			"Run `/ya360 reminders <minutes>` to choose how early reminders arrive, `/ya360 settings` to see your choices, "+
+			"`/ya360 today` to see today, and `/ya360 disconnect` to stop.\n\n"+
 			"I only ever read your calendar.",
 		sanitise(connection.YandexLogin), leadText(lead), settings.SummaryTimeText())
 
