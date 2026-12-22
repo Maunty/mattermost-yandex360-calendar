@@ -88,6 +88,22 @@ Each person runs:
 They get a link, approve access on Yandex's own consent screen, and the window
 closes. `/ya360 help` lists everything else.
 
+## Seeing how much it is used
+
+A system administrator can run:
+
+```
+/ya360 stats
+```
+
+The reply is visible only to you. It gives counts, never names: how many
+people are connected and how many of them need to reconnect, how many have
+reminders and the daily summary on, how many chose their own lead time, how
+many calendars were read in the last 24 hours, and how many are failing to
+read. The plugin keeps no history, so these numbers describe the moment you
+ask. To anyone who is not a system administrator, `stats` is an unknown command,
+and `/ya360 help` does not list it.
+
 ## Why the plugin can be trusted to only read
 
 Two things say so, and they don't depend on each other:

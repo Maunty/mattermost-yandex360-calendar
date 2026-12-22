@@ -51,6 +51,7 @@ type testAPI struct {
 	user     *model.User
 	siteURL  string
 	failNext map[string]int
+	admins   map[string]bool
 }
 
 type kvEntry struct {
@@ -64,6 +65,7 @@ func newTestAPI() *testAPI {
 		kv:       map[string]kvEntry{},
 		siteURL:  "https://mattermost.example.com",
 		failNext: map[string]int{},
+		admins:   map[string]bool{},
 		user: &model.User{
 			Id:       testUserID,
 			Username: "sam",
@@ -74,6 +76,14 @@ func newTestAPI() *testAPI {
 			},
 		},
 	}
+}
+
+// HasPermissionTo grants only system administration, and only to the users
+// a test made administrators.
+func (a *testAPI) HasPermissionTo(userID string, permission *model.Permission) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return permission.Id == model.PermissionManageSystem.Id && a.admins[userID]
 }
 
 func (a *testAPI) setTimezone(name string) {

@@ -138,9 +138,84 @@ func (p *Plugin) runCommand(ctx context.Context, args *model.CommandArgs, now ti
 		return p.commandReminders(args, rest)
 	case "summary":
 		return p.commandSummary(args, rest)
+	case "stats":
+		if p.client.User.HasPermissionTo(args.UserId, model.PermissionManageSystem) {
+			return p.commandStats(now)
+		}
+		return p.unknownCommand(subcommand)
 	default:
-		return ephemeral(fmt.Sprintf("I do not know `%s`.\n\n%s", sanitise(subcommand), p.helpText()))
+		return p.unknownCommand(subcommand)
 	}
+}
+
+func (p *Plugin) unknownCommand(subcommand string) *model.CommandResponse {
+	return ephemeral(fmt.Sprintf("I do not know `%s`.\n\n%s", sanitise(subcommand), p.helpText()))
+}
+
+// commandStats answers `stats`, which only a system administrator can run:
+// how many people use the plugin and how, as counts worked out from what is
+// already stored. It names nobody.
+func (p *Plugin) commandStats(now time.Time) *model.CommandResponse {
+	userIDs, err := p.store.ConnectedUserIDs()
+	if err != nil {
+		p.client.Log.Error("Could not read the connected users", "error", err.Error())
+		return ephemeral("Something went wrong reading who is connected. Please try again in a moment.")
+	}
+
+	var inactive, reminders, ownLead, summary, readRecently, failing, unreadable int
+	for _, userID := range userIDs {
+		connection, err := p.store.Connection(userID)
+		if err != nil {
+			p.client.Log.Warn("Could not read a connection for stats", "user_id", userID, "error", err.Error())
+			unreadable++
+			continue
+		}
+		settings, err := p.store.Settings(userID)
+		if err != nil {
+			p.client.Log.Warn("Could not read settings for stats", "user_id", userID, "error", err.Error())
+			unreadable++
+			continue
+		}
+		state, err := p.store.SyncState(userID)
+		if err != nil {
+			p.client.Log.Warn("Could not read the sync state for stats", "user_id", userID, "error", err.Error())
+			unreadable++
+			continue
+		}
+
+		if !connection.Active {
+			inactive++
+		}
+		if settings.RemindersEnabled() {
+			reminders++
+		}
+		if settings.LeadMinutes != nil {
+			ownLead++
+		}
+		if settings.DailySummaryEnabled() {
+			summary++
+		}
+		if !state.LastSuccessAt.IsZero() && now.Sub(state.LastSuccessAt) <= 24*time.Hour {
+			readRecently++
+		}
+		if !state.FailingSince.IsZero() {
+			failing++
+		}
+	}
+
+	var b strings.Builder
+	b.WriteString("### Yandex Calendar usage\n")
+	b.WriteString(fmt.Sprintf("| Connected users | %d |\n|---|---|\n", len(userIDs)))
+	b.WriteString(fmt.Sprintf("| …of whom need to reconnect | %d |\n", inactive))
+	b.WriteString(fmt.Sprintf("| Reminders on | %d |\n", reminders))
+	b.WriteString(fmt.Sprintf("| …with their own lead time | %d |\n", ownLead))
+	b.WriteString(fmt.Sprintf("| Daily summary on | %d |\n", summary))
+	b.WriteString(fmt.Sprintf("| Calendar read in the last 24 hours | %d |\n", readRecently))
+	b.WriteString(fmt.Sprintf("| Calendar failing to read | %d |\n", failing))
+	if unreadable > 0 {
+		b.WriteString(fmt.Sprintf("\nI could not read the details of %d connected users, so they are counted only as connected. The plugin's log says why.\n", unreadable))
+	}
+	return ephemeral(b.String())
 }
 
 func (p *Plugin) helpText() string {
