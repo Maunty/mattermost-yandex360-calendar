@@ -5,7 +5,7 @@
     "homepage_url": "https://github.com/maunty/mattermost-yandex360-calendar",
     "support_url": "https://github.com/maunty/mattermost-yandex360-calendar/issues",
     "icon_path": "assets/icon.svg",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "min_server_version": "10.11.0",
     "server": {
         "executables": {
@@ -18,7 +18,7 @@
     },
     "settings_schema": {
         "header": "Sends each connected user a reminder before their Yandex Calendar events and a summary of their day each morning.\n\nThe plugin is read-only. It asks each user only for permission to read their calendar's events (`calendar:events.read`), and never writes to anyone's calendar. Yandex's calendar API is in early access, so Yandex must approve your application before anyone can connect. See the [administrator setup guide](https://github.com/maunty/mattermost-yandex360-calendar/blob/master/docs/admin-setup.md) for how to register the Yandex application.",
-        "footer": "Once the client ID and secret are set, users connect with `/yacal connect`.",
+        "footer": "Once the client ID and secret are set, users connect with `/ya360 connect`.",
         "settings": [
             {
                 "key": "ClientID",
@@ -41,7 +41,7 @@
                 "key": "ReminderLeadMinutes",
                 "display_name": "Default Reminder Lead Time (minutes)",
                 "type": "number",
-                "help_text": "How long before an event starts its reminder is sent, for people who have not chosen their own with /yacal reminders <minutes>. From 1 to 60; empty or 0 means 10, and anything above 60 is treated as 60.",
+                "help_text": "How long before an event starts its reminder is sent, for people who have not chosen their own with /ya360 reminders <minutes>. From 1 to 60; empty or 0 means 10, and anything above 60 is treated as 60.",
                 "placeholder": "",
                 "default": 10
             },
@@ -49,7 +49,7 @@
                 "key": "EncryptionKey",
                 "display_name": "At Rest Encryption Key",
                 "type": "generated",
-                "help_text": "The key used to encrypt Yandex tokens in the plugin's key-value store. Regenerating it disconnects every user, who will have to run /yacal connect again.",
+                "help_text": "The key used to encrypt Yandex tokens in the plugin's key-value store. Regenerating it disconnects every user, who will have to run /ya360 connect again.",
                 "placeholder": "",
                 "default": null
             }

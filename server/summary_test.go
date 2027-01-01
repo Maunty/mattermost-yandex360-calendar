@@ -147,7 +147,7 @@ func TestTheDeliveryTimeCanBeChanged(t *testing.T) {
 	calendar := h.calendar("events-1000001")
 	calendar.Put("d24", timedEvent("d24", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
 
-	response := h.command("/yacal summary 06:30", earlier)
+	response := h.command("/ya360 summary 06:30", earlier)
 	if !strings.Contains(response.Text, "06:30") {
 		t.Fatalf("changing the time was not confirmed: %s", response.Text)
 	}
@@ -169,7 +169,7 @@ func TestARubbishDeliveryTimeIsRefusedWithoutChangingAnything(t *testing.T) {
 	now := moment(2026, 9, 23, 20, 0)
 	h := connectedHarness(t, now)
 
-	response := h.command("/yacal summary half past six", now)
+	response := h.command("/ya360 summary half past six", now)
 
 	if !strings.Contains(response.Text, "08:00") && !strings.Contains(response.Text, "not") {
 		t.Errorf("a rubbish time was not explained: %s", response.Text)
@@ -229,7 +229,7 @@ func TestTheSummaryCanBeTurnedOffAndOnWithoutTouchingReminders(t *testing.T) {
 	calendar.Put("a", timedEvent("a", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
 	calendar.Put("d25", timedEvent("d25", "Standup", moment(2026, 9, 25, 10, 0), moment(2026, 9, 25, 10, 30)))
 
-	h.command("/yacal summary off", earlier)
+	h.command("/ya360 summary off", earlier)
 	h.clearPosts()
 	h.plugin.RunPoll(earlier)
 	h.plugin.RunDelivery(moment(2026, 9, 24, 8, 0))
@@ -242,7 +242,7 @@ func TestTheSummaryCanBeTurnedOffAndOnWithoutTouchingReminders(t *testing.T) {
 		t.Errorf("turning the summary off also stopped reminders: got %d", len(reminders))
 	}
 
-	h.command("/yacal summary on", moment(2026, 9, 24, 20, 0))
+	h.command("/ya360 summary on", moment(2026, 9, 24, 20, 0))
 	h.clearPosts()
 	h.plugin.RunPoll(moment(2026, 9, 25, 7, 0))
 	h.plugin.RunDelivery(moment(2026, 9, 25, 8, 0))
@@ -258,7 +258,7 @@ func TestRemindersCanBeTurnedOffAndOnWithoutTouchingTheSummary(t *testing.T) {
 	calendar := h.calendar("events-1000001")
 	calendar.Put("a", timedEvent("a", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
 
-	h.command("/yacal reminders off", earlier)
+	h.command("/ya360 reminders off", earlier)
 	h.clearPosts()
 	h.plugin.RunPoll(earlier)
 	h.plugin.RunDelivery(moment(2026, 9, 24, 8, 0))
@@ -271,7 +271,7 @@ func TestRemindersCanBeTurnedOffAndOnWithoutTouchingTheSummary(t *testing.T) {
 		t.Errorf("turning reminders off also stopped the summary: got %d", len(summaries))
 	}
 
-	h.command("/yacal reminders on", moment(2026, 9, 24, 20, 0))
+	h.command("/ya360 reminders on", moment(2026, 9, 24, 20, 0))
 	h.clearPosts()
 	h.plugin.RunPoll(moment(2026, 9, 25, 8, 0))
 	calendar.Put("b", timedEvent("b", "Standup", moment(2026, 9, 25, 10, 0), moment(2026, 9, 25, 10, 30)))
@@ -287,10 +287,10 @@ func TestSettingsShowsWhatThePluginThinksYouWant(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h := connectedHarness(t, now)
 	h.calendar("events-1000001")
-	h.command("/yacal summary 07:15", now)
-	h.command("/yacal reminders off", now)
+	h.command("/ya360 summary 07:15", now)
+	h.command("/ya360 reminders off", now)
 
-	shown := h.command("/yacal settings", now).Text
+	shown := h.command("/ya360 settings", now).Text
 
 	for _, want := range []string{"sam@yandex.ru", "07:15", "Europe/Moscow", "10 minutes"} {
 		if !strings.Contains(shown, want) {
@@ -307,13 +307,13 @@ func TestSettingsShowsWhenTheCalendarWasLastRead(t *testing.T) {
 	h := connectedHarness(t, now)
 	h.calendar("events-1000001")
 
-	before := h.command("/yacal settings", now).Text
+	before := h.command("/ya360 settings", now).Text
 	if !strings.Contains(before, "not yet") {
 		t.Errorf("before any read, settings should say so:\n%s", before)
 	}
 
 	h.plugin.RunPoll(now)
-	after := h.command("/yacal settings", now).Text
+	after := h.command("/ya360 settings", now).Text
 	if !strings.Contains(after, "24 Sep, 09:00") {
 		t.Errorf("settings does not show when the calendar was last read:\n%s", after)
 	}
@@ -322,7 +322,7 @@ func TestSettingsShowsWhenTheCalendarWasLastRead(t *testing.T) {
 func TestSettingsSurviveDeactivationAndReactivation(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h := connectedHarness(t, now)
-	h.command("/yacal summary 06:45", now)
+	h.command("/ya360 summary 06:45", now)
 
 	if err := h.plugin.OnDeactivate(); err != nil {
 		t.Fatalf("OnDeactivate: %v", err)

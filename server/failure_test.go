@@ -56,7 +56,7 @@ func TestARetiredConnectionIsExplainedOnceWithAWayBack(t *testing.T) {
 		t.Fatalf("got %d messages about a retired Connection, want exactly one:\n%s",
 			len(messages), allText(messages))
 	}
-	if !strings.Contains(messages[0].Message, "/yacal connect") {
+	if !strings.Contains(messages[0].Message, "/ya360 connect") {
 		t.Errorf("the message offers no way back:\n%s", messages[0].Message)
 	}
 	if strings.Contains(messages[0].Message, "401") || strings.Contains(messages[0].Message, "caldav") {
@@ -310,7 +310,7 @@ func TestAPersonIsNeverSentTechnicalErrorText(t *testing.T) {
 	h.provider.Fail(http.StatusInternalServerError, 0)
 	h.clearPosts()
 
-	shown := h.command("/yacal today", now).Text
+	shown := h.command("/ya360 today", now).Text
 
 	for _, forbidden := range []string{"500", "caldav", "PROPFIND", "http://", "127.0.0.1"} {
 		if strings.Contains(shown, forbidden) {
@@ -328,9 +328,9 @@ func TestAnOutageDuringTodayDoesNotSuggestReconnecting(t *testing.T) {
 	h.calendar("events-1000001")
 	h.provider.Fail(http.StatusServiceUnavailable, 0)
 
-	shown := h.command("/yacal today", now).Text
+	shown := h.command("/ya360 today", now).Text
 
-	if strings.Contains(shown, "/yacal connect") {
+	if strings.Contains(shown, "/ya360 connect") {
 		t.Errorf("an outage told the person to reconnect:\n%s", shown)
 	}
 }
@@ -341,9 +341,9 @@ func TestARevokedConnectionDuringTodayDoesSuggestReconnecting(t *testing.T) {
 	h.calendar("events-1000001")
 	h.provider.Token = "revoked"
 
-	shown := h.command("/yacal today", now).Text
+	shown := h.command("/ya360 today", now).Text
 
-	if !strings.Contains(shown, "/yacal connect") {
+	if !strings.Contains(shown, "/ya360 connect") {
 		t.Errorf("a revoked Connection did not offer a way back:\n%s", shown)
 	}
 }

@@ -19,7 +19,7 @@ func TestARateLimitedPersonIsReadAgainOnTheNextRun(t *testing.T) {
 	h.plugin.RunPoll(now)
 	h.plugin.RunPoll(now.Add(time.Minute))
 
-	if shown := h.command("/yacal settings", now.Add(time.Minute)).Text; !strings.Contains(shown, "24 Sep, 09:01") {
+	if shown := h.command("/ya360 settings", now.Add(time.Minute)).Text; !strings.Contains(shown, "24 Sep, 09:01") {
 		t.Errorf("a rate-limited read was not retried a minute later:\n%s", shown)
 	}
 }

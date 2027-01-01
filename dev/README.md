@@ -106,7 +106,7 @@ for administrators. The short version:
 3. Put the client ID and secret into the System Console, under
    **Plugins → Yandex Calendar**.
 
-Then, in any channel, `/yacal connect`.
+Then, in any channel, `/ya360 connect`.
 
 ## Watching what it does
 

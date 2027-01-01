@@ -13,7 +13,7 @@ import (
 func TestConnectOffersALinkToYandexConsent(t *testing.T) {
 	h := newHarness(t)
 
-	response := h.command("/yacal connect", moment(2026, 9, 24, 9, 0))
+	response := h.command("/ya360 connect", moment(2026, 9, 24, 9, 0))
 
 	link := linkFrom(t, response.Text)
 	if !strings.HasPrefix(link, h.yandex.URL+"/authorize") {
@@ -36,7 +36,7 @@ func TestTheScopeRequestedIsReadOnly(t *testing.T) {
 	// outright. So the consent asks to read Events and nothing more.
 	h := newHarness(t)
 
-	response := h.command("/yacal connect", moment(2026, 9, 24, 9, 0))
+	response := h.command("/ya360 connect", moment(2026, 9, 24, 9, 0))
 
 	if got := queryValue(t, linkFrom(t, response.Text), "scope"); got != "calendar:events.read" {
 		t.Errorf("scope: got %q, want calendar:events.read", got)
@@ -48,7 +48,7 @@ func TestConnectSaysTheAccessIsReadOnly(t *testing.T) {
 	// link must not tell people otherwise.
 	h := newHarness(t)
 
-	response := h.command("/yacal connect", moment(2026, 9, 24, 9, 0))
+	response := h.command("/ya360 connect", moment(2026, 9, 24, 9, 0))
 
 	if !strings.Contains(response.Text, "read-only") {
 		t.Errorf("the connect message does not say the access is read-only:\n%s", response.Text)
@@ -62,7 +62,7 @@ func TestApprovingConsentConnectsTheAccountAndNamesIt(t *testing.T) {
 	h := newHarness(t)
 	now := moment(2026, 9, 24, 9, 0)
 
-	response := h.command("/yacal connect", now)
+	response := h.command("/ya360 connect", now)
 	state := queryValue(t, linkFrom(t, response.Text), "state")
 
 	recorder := httptest.NewRecorder()
@@ -126,7 +126,7 @@ func TestTheConnectionIsReadableBackFromStorage(t *testing.T) {
 func TestAStateValueWorksOnlyOnce(t *testing.T) {
 	h := newHarness(t)
 	now := moment(2026, 9, 24, 9, 0)
-	state := queryValue(t, linkFrom(t, h.command("/yacal connect", now).Text), "state")
+	state := queryValue(t, linkFrom(t, h.command("/ya360 connect", now).Text), "state")
 
 	first := httptest.NewRecorder()
 	h.plugin.handleOAuthComplete(first, httptest.NewRequest(http.MethodGet, "/oauth/complete?code=abc&state="+state, nil), now)
@@ -162,7 +162,7 @@ func TestACallbackWithAnUnknownStateConnectsNothing(t *testing.T) {
 func TestAnExpiredStateValueConnectsNothing(t *testing.T) {
 	h := newHarness(t)
 	now := moment(2026, 9, 24, 9, 0)
-	state := queryValue(t, linkFrom(t, h.command("/yacal connect", now).Text), "state")
+	state := queryValue(t, linkFrom(t, h.command("/ya360 connect", now).Text), "state")
 
 	// The one-time store expires on its own; reaching in and removing the
 	// entry is the same thing happening.
@@ -182,7 +182,7 @@ func TestAnExpiredStateValueConnectsNothing(t *testing.T) {
 func TestACallbackFromADifferentMattermostAccountIsRejected(t *testing.T) {
 	h := newHarness(t)
 	now := moment(2026, 9, 24, 9, 0)
-	state := queryValue(t, linkFrom(t, h.command("/yacal connect", now).Text), "state")
+	state := queryValue(t, linkFrom(t, h.command("/ya360 connect", now).Text), "state")
 
 	request := httptest.NewRequest(http.MethodGet, "/oauth/complete?code=abc&state="+state, nil)
 	request.Header.Set("Mattermost-User-ID", "someone12345678901234567890")
@@ -215,7 +215,7 @@ func TestConnectingWhileAlreadyConnectedSaysSo(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h.connect(now)
 
-	response := h.command("/yacal connect", now)
+	response := h.command("/ya360 connect", now)
 
 	if !strings.Contains(response.Text, "already connected") {
 		t.Errorf("running connect twice did not say so:\n%s", response.Text)
@@ -230,7 +230,7 @@ func TestDisconnectForgetsTheTokensAndSaysSo(t *testing.T) {
 	now := moment(2026, 9, 24, 9, 0)
 	h.connect(now)
 
-	response := h.command("/yacal disconnect", now)
+	response := h.command("/ya360 disconnect", now)
 
 	if !strings.Contains(response.Text, "disconnected") {
 		t.Errorf("disconnect did not confirm: %s", response.Text)
@@ -254,13 +254,13 @@ func TestChoicesSurviveDisconnectingAndReconnecting(t *testing.T) {
 	h := newHarness(t)
 	now := moment(2026, 9, 24, 9, 0)
 	h.connect(now)
-	h.command("/yacal reminders 1", now)
-	h.command("/yacal summary 07:15", now)
+	h.command("/ya360 reminders 1", now)
+	h.command("/ya360 summary 07:15", now)
 
-	h.command("/yacal disconnect", now)
+	h.command("/ya360 disconnect", now)
 	h.connect(now)
 
-	shown := h.command("/yacal settings", now).Text
+	shown := h.command("/ya360 settings", now).Text
 	for _, want := range []string{"a minute before each event (your choice)", "07:15"} {
 		if !strings.Contains(shown, want) {
 			t.Errorf("reconnecting lost %q:\n%s", want, shown)
@@ -276,7 +276,7 @@ func TestDisconnectStopsAllMessages(t *testing.T) {
 	calendar.Put("soon", timedEvent("soon", "Standup", moment(2026, 9, 24, 10, 0), moment(2026, 9, 24, 10, 30)))
 	h.plugin.RunPoll(now)
 
-	h.command("/yacal disconnect", now)
+	h.command("/ya360 disconnect", now)
 	h.clearPosts()
 	h.plugin.RunPoll(moment(2026, 9, 24, 9, 50))
 	h.plugin.RunDelivery(moment(2026, 9, 24, 9, 50))
@@ -290,9 +290,9 @@ func TestACommandWithoutAConnectionExplainsHowToConnect(t *testing.T) {
 	h := newHarness(t)
 	now := moment(2026, 9, 24, 9, 0)
 
-	for _, command := range []string{"/yacal today", "/yacal settings", "/yacal summary off", "/yacal disconnect"} {
+	for _, command := range []string{"/ya360 today", "/ya360 settings", "/ya360 summary off", "/ya360 disconnect"} {
 		response := h.command(command, now)
-		if !strings.Contains(response.Text, "/yacal connect") {
+		if !strings.Contains(response.Text, "/ya360 connect") {
 			t.Errorf("%s did not say how to connect: %s", command, response.Text)
 		}
 	}
@@ -310,7 +310,7 @@ func TestConnectedUsersAreIndexedForTheBackgroundJobs(t *testing.T) {
 		t.Fatalf("the index holds %v", userIDs)
 	}
 
-	h.command("/yacal disconnect", moment(2026, 9, 24, 9, 0))
+	h.command("/ya360 disconnect", moment(2026, 9, 24, 9, 0))
 	userIDs, _ = h.plugin.store.ConnectedUserIDs()
 	if len(userIDs) != 0 {
 		t.Errorf("a disconnected person is still in the index: %v", userIDs)
@@ -350,7 +350,7 @@ func TestAnExpiredAccessTokenIsRenewedWithoutTheUser(t *testing.T) {
 	h.yandex.accessToken = "a-renewed-access-token"
 	h.provider.Token = "a-renewed-access-token"
 
-	response := h.command("/yacal today", later)
+	response := h.command("/ya360 today", later)
 
 	if strings.Contains(response.Text, "reconnect") {
 		t.Fatalf("the person was asked to reconnect instead of the token being renewed: %s", response.Text)

@@ -15,8 +15,8 @@ import (
 // What people are told. Nobody is ever shown a status code, a stack trace or
 // the word "CalDAV": these messages say what happened and what to do about it.
 const (
-	notConnectedMessage = "Your Yandex Calendar is not connected yet. Run `/yacal connect` to connect it."
-	reconnectMessage    = "I can no longer read your Yandex Calendar — the access you granted has been withdrawn or has expired. Run `/yacal connect` to reconnect."
+	notConnectedMessage = "Your Yandex Calendar is not connected yet. Run `/ya360 connect` to connect it."
+	reconnectMessage    = "I can no longer read your Yandex Calendar — the access you granted has been withdrawn or has expired. Run `/ya360 connect` to reconnect."
 	providerDownMessage = "I could not reach Yandex just now. Your connection is fine and I will try again shortly."
 )
 
@@ -35,7 +35,7 @@ func (p *Plugin) connectionProblemMessage(err error) string {
 	}
 	// An unreadable Connection is almost always a regenerated encryption key.
 	p.client.Log.Warn("Could not read a Connection", "error", err.Error())
-	return "I could not read your connection details. Run `/yacal connect` to reconnect."
+	return "I could not read your connection details. Run `/ya360 connect` to reconnect."
 }
 
 // readFailureMessage explains a failed read without handing over the
@@ -151,7 +151,7 @@ func (p *Plugin) recordFailure(connection *Connection, err error) {
 func (p *Plugin) notifyInactive(connection *Connection) {
 	message := fmt.Sprintf(
 		"I have stopped reading your Yandex Calendar as **%s**: Yandex is no longer accepting the access you granted, "+
-			"which usually means it was withdrawn or has expired.\n\nRun `/yacal connect` to reconnect. "+
+			"which usually means it was withdrawn or has expired.\n\nRun `/ya360 connect` to reconnect. "+
 			"Until then I will not send you reminders or a daily summary.",
 		sanitise(connection.YandexLogin))
 

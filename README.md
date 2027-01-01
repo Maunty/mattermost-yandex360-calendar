@@ -11,7 +11,7 @@ two kinds of direct message:
   server's default, ten minutes unless an administrator changes it.
 - **A daily summary**, once each morning, listing that day's events (skipped on days with none).
 
-Connecting is one command. You run `/yacal connect`, approve access on Yandex's
+Connecting is one command. You run `/ya360 connect`, approve access on Yandex's
 own consent screen, and the window closes. You never type a password or a token
 into Mattermost, and you can disconnect at any time.
 
@@ -24,16 +24,16 @@ events (`calendar:events.read`). See
 
 | Command | What it does |
 |---|---|
-| `/yacal connect` | Connect your Yandex Calendar |
-| `/yacal disconnect` | Disconnect it and stop all messages |
-| `/yacal today` | List today's events |
-| `/yacal settings` | Show your current choices |
-| `/yacal reminders on\|off` | Turn reminders on or off |
-| `/yacal reminders <minutes>` | Choose how many minutes before each event reminders arrive, from 0 to 60 |
-| `/yacal reminders default` | Follow the server's default again |
-| `/yacal summary on\|off` | Turn the daily summary on or off |
-| `/yacal summary HH:MM` | Choose when the daily summary arrives |
-| `/yacal help` | List all of this |
+| `/ya360 connect` | Connect your Yandex Calendar |
+| `/ya360 disconnect` | Disconnect it and stop all messages |
+| `/ya360 today` | List today's events |
+| `/ya360 settings` | Show your current choices |
+| `/ya360 reminders on\|off` | Turn reminders on or off |
+| `/ya360 reminders <minutes>` | Choose how many minutes before each event reminders arrive, from 0 to 60 |
+| `/ya360 reminders default` | Follow the server's default again |
+| `/ya360 summary on\|off` | Turn the daily summary on or off |
+| `/ya360 summary HH:MM` | Choose when the daily summary arrives |
+| `/ya360 help` | List all of this |
 
 ## Installing it
 

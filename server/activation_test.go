@@ -135,7 +135,7 @@ func TestTheCommandOffersAutocompleteForEverySubcommand(t *testing.T) {
 func TestHelpListsWhatThePluginCanDo(t *testing.T) {
 	h := newHarness(t)
 
-	shown := h.command("/yacal help", moment(2026, 9, 24, 9, 0)).Text
+	shown := h.command("/ya360 help", moment(2026, 9, 24, 9, 0)).Text
 
 	for _, want := range []string{"connect", "disconnect", "today", "settings", "reminders", "summary"} {
 		if !strings.Contains(shown, want) {
@@ -151,7 +151,7 @@ func TestAnUnconfiguredPluginSaysSoAndNamesWhatIsMissing(t *testing.T) {
 	h := newHarness(t)
 	h.plugin.setConfiguration(&configuration{})
 
-	for _, command := range []string{"/yacal connect", "/yacal today", "/yacal settings"} {
+	for _, command := range []string{"/ya360 connect", "/ya360 today", "/ya360 settings"} {
 		shown := h.command(command, moment(2026, 9, 24, 9, 0)).Text
 
 		if !strings.Contains(shown, "not configured") {
@@ -170,9 +170,9 @@ func TestHelpStillWorksWhileUnconfigured(t *testing.T) {
 	h := newHarness(t)
 	h.plugin.setConfiguration(&configuration{})
 
-	shown := h.command("/yacal help", moment(2026, 9, 24, 9, 0)).Text
+	shown := h.command("/ya360 help", moment(2026, 9, 24, 9, 0)).Text
 
-	if !strings.Contains(shown, "/yacal connect") {
+	if !strings.Contains(shown, "/ya360 connect") {
 		t.Errorf("help stopped working while unconfigured:\n%s", shown)
 	}
 	if !strings.Contains(shown, "not set up yet") {
@@ -198,9 +198,9 @@ func TestAnUnconfiguredPluginDoesNoBackgroundWork(t *testing.T) {
 func TestAnUnknownSubcommandIsAnsweredWithHelp(t *testing.T) {
 	h := newHarness(t)
 
-	shown := h.command("/yacal wibble", moment(2026, 9, 24, 9, 0)).Text
+	shown := h.command("/ya360 wibble", moment(2026, 9, 24, 9, 0)).Text
 
-	if !strings.Contains(shown, "wibble") || !strings.Contains(shown, "/yacal connect") {
+	if !strings.Contains(shown, "wibble") || !strings.Contains(shown, "/ya360 connect") {
 		t.Errorf("an unknown subcommand was not answered helpfully:\n%s", shown)
 	}
 }

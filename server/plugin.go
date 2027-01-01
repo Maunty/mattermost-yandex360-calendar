@@ -86,6 +86,9 @@ func (p *Plugin) OnActivate() error {
 	if err := p.client.SlashCommand.Register(commandDefinition()); err != nil {
 		return fmt.Errorf("failed to register the /%s command: %w", commandTrigger, err)
 	}
+	if err := p.client.SlashCommand.Register(legacyCommandDefinition()); err != nil {
+		return fmt.Errorf("failed to register the /%s command: %w", legacyTrigger, err)
+	}
 
 	return p.startJobs()
 }

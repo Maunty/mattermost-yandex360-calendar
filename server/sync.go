@@ -132,7 +132,7 @@ func (p *Plugin) refresh(ctx context.Context, connection *Connection, state *Syn
 }
 
 // readCalendars reads a window directly, without touching the cache. This is
-// what /yacal today runs: somebody asking what is on today wants the answer
+// what /ya360 today runs: somebody asking what is on today wants the answer
 // from their calendar, not from whenever the last poll happened.
 func (p *Plugin) readCalendars(ctx context.Context, connection *Connection, from, to time.Time, now time.Time) ([]calendar.Occurrence, error) {
 	occurrences, err := p.events()(ctx, connection, from, to, now)

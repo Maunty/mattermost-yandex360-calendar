@@ -288,7 +288,7 @@ func TestRemindersCanBeTurnedOff(t *testing.T) {
 	calendar := h.calendar("events-1000001")
 	calendar.Put("standup", timedEvent("standup", "Standup", start, start.Add(30*time.Minute)))
 
-	h.command("/yacal reminders off", start.Add(-time.Hour))
+	h.command("/ya360 reminders off", start.Add(-time.Hour))
 	h.clearPosts()
 
 	h.tick(start.Add(-time.Hour))
